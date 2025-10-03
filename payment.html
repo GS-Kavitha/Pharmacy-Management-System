@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payment - QuickMeds</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f8f9fa; text-align:center; padding:40px; }
+    .container { max-width:600px; margin:auto; background:#fff; padding:30px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+    h2 { color:#007bff; }
+    .btn { display:inline-block; margin:10px; padding:12px 20px; border:none; border-radius:6px; cursor:pointer; font-size:16px; }
+    .btn-cod { background:#28a745; color:#fff; }
+    .btn-gpay { background:#007bff; color:#fff; }
+    #qrCode { display:none; margin-top:20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>💳 Choose Payment Method</h2>
+    <p id="patientName"></p>
+    
+    <button class="btn btn-cod" onclick="payCOD()">Cash on Delivery</button>
+    <button class="btn btn-gpay" onclick="showQR()">Pay with GPay</button>
+
+    <div id="qrCode">
+      <h3>Scan QR to Pay</h3>
+      <img src="http://localhost:3000/images/gpay-qr.png" width="250">
+      <br><br>
+      <button class="btn btn-gpay" onclick="confirmGPay()">I Have Paid</button>
+    </div>
+  </div>
+
+  <script>
+    // Get patient from query string
+    const urlParams = new URLSearchParams(window.location.search);
+    const patient = urlParams.get("patient");
+    document.getElementById("patientName").innerText = "Patient: " + patient;
+
+    async function payCOD() {
+      const res = await fetch("http://localhost:3000/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ patient_name: patient, paymentMethod: "Cash on Delivery" })
+      });
+
+      const data = await res.json();
+      alert("✅ Order Packed! It will be delivered soon.");
+      window.location.href = "medicines.html"; // redirect back after order
+    }
+
+    function showQR() {
+      document.getElementById("qrCode").style.display = "block";
+    }
+
+    async function confirmGPay() {
+      const res = await fetch("http://localhost:3000/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ patient_name: patient, paymentMethod: "GPay" })
+      });
+
+      const data = await res.json();
+      alert("✅ Payment received! Order confirmed.");
+      window.location.href = "medicines.html";
+    }
+  </script>
+</body>
+</html>

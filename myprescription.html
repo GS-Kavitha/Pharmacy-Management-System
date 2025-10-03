@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Prescriptions</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f6fc;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #fff;
+      margin-top: 50px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 80%;
+      max-width: 900px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #1e73d9;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    #patientName {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      flex: 1;
+      max-width: 300px;
+    }
+
+    button {
+      background: #1e73d9;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #155bb5;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+    }
+
+    th {
+      background: #1e73d9;
+      color: #fff;
+    }
+
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+
+    tr:hover {
+      background: #eef5ff;
+    }
+
+    a {
+      color: #1e73d9;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .pay-btn {
+      background: #28a745;
+      padding: 8px 14px;
+      border-radius: 6px;
+      color: white;
+      text-decoration: none;
+    }
+
+    .pay-btn:hover {
+      background: #218838;
+    }
+
+    .reason {
+      color: red;
+      font-style: italic;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>My Prescription Status</h2>
+    <div class="form-group">
+      <input type="text" id="patientName" placeholder="Enter Your Name">
+      <button onclick="loadMyPrescriptions()">Check Status</button>
+    </div>
+
+    <table id="myPrescriptionTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Prescription</th>
+          <th>Status</th>
+          <th>Action / Reason</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    async function loadMyPrescriptions() {
+      const name = document.getElementById("patientName").value;
+      if (!name) return alert("Enter your name!");
+
+      const res = await fetch("http://localhost:3000/api/prescriptions");
+      const prescriptions = await res.json();
+
+      const tbody = document.querySelector("#myPrescriptionTable tbody");
+      tbody.innerHTML = "";
+
+      prescriptions
+        .filter(p => p.patient_name.toLowerCase() === name.toLowerCase())
+        .forEach(p => {
+          let actionCell = "";
+
+          if (p.status === "Approved") {
+            actionCell = `<a href="http://localhost:3000/api/pay/${p.id}" class="pay-btn">Pay Now</a>`;
+          } else if (p.status === "Rejected") {
+            actionCell = `<span class="reason">${p.reason || "No reason given"}</span>`;
+          } else {
+            actionCell = "Waiting for approval";
+          }
+
+          const row = `
+            <tr>
+              <td>${p.id}</td>
+              <td><a href="http://localhost:3000${p.prescription}" target="_blank">View</a></td>
+              <td>${p.status || "Pending"}</td>
+              <td>${actionCell}</td>
+            </tr>
+          `;
+          tbody.innerHTML += row;
+        });
+    }
+    
+  </script>
+</body>
+</html>

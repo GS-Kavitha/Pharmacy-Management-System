@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pharmacy Owner Login - QuickMeds</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <h2>Pharmacy Owner Login</h2>
+    <form id="adminLoginForm">
+      <input type="email" id="adminEmail" placeholder="Enter Email" required>
+      <input type="password" id="adminPassword" placeholder="Enter Password" required>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById("adminEmail").value;
+      const password = document.getElementById("adminPassword").value;
+
+      // Hardcoded Admin Check
+      if (email === "admin@quickmeds.com" && password === "admin123") {
+        alert("Admin login successful!");
+        window.location.href = "admin-dashboard.html";
+      } else {
+        alert("Invalid admin credentials!");
+      }
+    });
+  </script>
+</body>
+</html>

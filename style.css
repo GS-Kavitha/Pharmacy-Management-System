@@ -1,0 +1,238 @@
+/* ====================== */
+/* Reset + Global Styles  */
+/* ====================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: Arial, sans-serif;
+  color: #333;
+}
+
+/* Wrapper to push footer */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ====================== */
+/* Header & Footer        */
+/* ====================== */
+header {
+  background: #2f80ed;   /* Blue */
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  margin: 0;
+}
+
+footer {
+  background: #1c5fc4;  /* Dark Blue */
+  color: white;
+  text-align: center;
+  padding: 15px;
+  margin-top: auto;
+}
+
+/* ====================== */
+/* Index / Home Page      */
+/* ====================== */
+main {
+  flex: 1;
+  padding: 30px;
+  background: #e6f0fa;   /* Light blue */
+  text-align: center;
+}
+
+.choose-role {
+  margin: 30px 0;
+}
+
+.buttons {
+  margin-top: 20px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 15px 25px;
+  margin: 10px;
+  font-size: 18px;
+  text-decoration: none;
+  color: white;
+  background: #2f80ed;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background: #1c5fc4;
+}
+
+.btn.admin {
+  background: #ff4d4d;   /* Red for Admin */
+}
+
+.btn.admin:hover {
+  background: #cc0000;
+}
+
+.description {
+  margin-top: 30px;
+  font-size: 18px;
+  color: #333;
+  line-height: 1.6;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ====================== */
+/* Login Page             */
+/* ====================== */
+body.login-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #56ccf2, #2f80ed);
+}
+
+.login-container {
+  background: #fff;
+  padding: 40px 30px;
+  border-radius: 12px;
+  box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+  text-align: center;
+  width: 320px;
+}
+
+.login-container h2 {
+  margin-bottom: 20px;
+  color: #2f80ed;
+}
+
+.login-container input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: 0.3s;
+}
+
+.login-container input:focus {
+  border-color: #2f80ed;
+  outline: none;
+  box-shadow: 0px 0px 6px rgba(47,128,237,0.5);
+}
+
+.login-container button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  background: #2f80ed;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.login-container button:hover {
+  background: #1c5fc4;
+}
+
+/* ====================== */
+/* Admin Dashboard        */
+/* ====================== */
+/* Form container */
+/* Straight vertical form */
+/* Straight vertical form with no extra spacing */
+/* ====================== */
+/* Admin Dashboard Form - Straight Vertical */
+/* ====================== */
+/* ====================== */
+/* Admin Dashboard Form - Horizontal Row */
+/* ====================== */
+/* ====================== */
+/* Admin Dashboard Form - Horizontal Row with Rounded Corners and Shadow */
+/* ====================== */
+form#add-medicine-form {
+  display: flex;            
+  flex-direction: row;      
+  justify-content: flex-start; 
+  align-items: center;      
+  gap: 10px;                 /* spacing between inputs */
+  width: max-content;       
+  margin: 20px auto;        
+  padding: 15px 20px;        /* some padding inside form */
+  background: #fff;          /* white background */
+  border-radius: 10px;       /* rounded corners */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* subtle shadow */
+}
+
+form#add-medicine-form input,
+form#add-medicine-form button {
+  padding: 8px 12px;
+  font-size: 16px;
+  border: 1px solid #000;  
+  border-radius: 6px;        /* rounded inputs/buttons */
+}
+
+form#add-medicine-form button {
+  cursor: pointer;
+  background: #2f80ed;
+  color: white;
+  transition: 0.3s;
+}
+
+form#add-medicine-form button:hover {
+  background: #1c5fc4;
+}
+
+
+/* ====================== */
+/* Stock Table Styling */
+/* ====================== */
+#medicineTable {
+  width: 80%;
+  margin: 20px auto;
+  border-collapse: collapse;
+  text-align: center;
+  background: #fff;
+}
+
+#medicineTable th,
+#medicineTable td {
+  border: 1px solid #000; /* simple black border */
+  padding: 8px;
+}
+
+#medicineTable th {
+  background: #2f80ed;
+  color: white;
+}
+
+#medicineTable tr:nth-child(even) {
+  background: #f2f6fc;
+}
+
+.status.available {
+  color: green;
+  font-weight: bold;
+}
+
+.status.out {
+  color: red;
+  font-weight: bold;
+}
+

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickMeds - Medicines</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; padding:0; }
+  .navbar { background-color: #007bff; color:white; padding:15px; display:flex; align-items:center; }
+  .navbar h2 { margin:0 20px 0 0; }
+  .navbar a { color:white; margin-right:15px; text-decoration:none; }
+  .search-bar { margin:20px; text-align:center; }
+  .search-bar input { width:50%; padding:10px; font-size:16px; }
+  .medicine-list { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; padding:20px; }
+  .medicine-card { border:1px solid #ddd; padding:20px; border-radius:8px; text-align:center; width:180px; }
+  .medicine-card img { max-width:100px; margin-bottom:10px; }
+  .medicine-card button { background-color:#007bff; color:white; border:none; padding:8px 12px; border-radius:5px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <h2>QuickMeds</h2>
+  <a href="index.html">Home</a>
+  <a href="medicines.html">Medicines</a>
+  <a href="upload.html">Upload Prescription</a>
+  <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search medicines..." onkeyup="searchMedicine()">
+</div>
+
+<div class="medicine-list" id="medicineList"></div>
+
+<script>
+let cart = [];
+
+// Add to cart
+// Add to cart (send to backend + update UI)
+async function addToCart(medicineId, medicineName){
+  const patientName = prompt("Enter your name to add this item to cart:"); // or get from login
+  if (!patientName) return;
+
+  try {
+    const res = await fetch("http://localhost:3000/api/cart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        patient_name: patientName,
+        medicine_id: medicineId,
+        quantity: 1
+      })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      alert(medicineName + " added to cart!");
+      // increase UI cart count
+      const countEl = document.getElementById("cart-count");
+      countEl.innerText = parseInt(countEl.innerText) + 1;
+    } else {
+      alert("Failed to add to cart!");
+    }
+  } catch (err) {
+    console.error("Error adding to cart:", err);
+    alert("Error adding to cart!");
+  }
+}
+
+
+// Fetch medicines from backend
+async function renderMedicines(){
+  try {
+    const res = await fetch("http://localhost:3000/api/medicines");
+    const medicines = await res.json();
+
+    const list = document.getElementById("medicineList");
+    list.innerHTML = "";
+
+    medicines.forEach(med => {
+      if(med.quantity > 0){ // show only available medicines
+        const card = document.createElement("div");
+        card.className = "medicine-card";
+        card.setAttribute("data-name", med.name);
+
+        card.innerHTML = `
+          <img src="http://localhost:3000${med.img}" alt="${med.name}">
+          <p>${med.name}</p>
+          <p>₹${med.price}</p>
+          <button onclick="addToCart(${med.id}, '${med.name}')">Add to Cart</button>
+
+        `;
+        list.appendChild(card);
+      }
+    });
+
+  } catch (err){
+    console.error("Error fetching medicines:", err);
+  }
+}
+
+// Search functionality
+function searchMedicine(){
+  const input = document.getElementById("searchInput").value.toLowerCase();
+  const cards = document.querySelectorAll(".medicine-card");
+  cards.forEach(card => {
+    const name = card.getAttribute("data-name").toLowerCase();
+    card.style.display = name.includes(input) ? "block" : "none";
+  });
+}
+
+// Initial render
+renderMedicines();
+</script>
+
+</body>
+</html>

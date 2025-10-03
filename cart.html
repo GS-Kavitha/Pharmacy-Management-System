@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Cart</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f8f9fa; }
+    .container { max-width: 900px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0px 4px 12px rgba(0,0,0,0.1); }
+    h2 { text-align: center; color: #007bff; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+    th { background: #007bff; color: white; }
+    .btn-remove { background: #dc3545; color: white; padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; }
+    .btn-checkout { background: #28a745; color: white; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; display: block; margin: 10px auto; }
+    .total { text-align: right; font-size: 18px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🛒 My Cart</h2>
+    <input type="text" id="patientName" placeholder="Enter Your Name" />
+    <button onclick="loadCart()">Load Cart</button>
+
+    <table id="cartTable">
+      <thead>
+        <tr>
+          <th>Medicine</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Subtotal</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="total" id="cartTotal">Total: ₹0</div>
+    <button class="btn-checkout" onclick="checkout()">Proceed to Payment</button>
+  </div>
+
+  <script>
+    let currentPatient = "";
+
+    async function loadCart() {
+      currentPatient = document.getElementById("patientName").value.trim();
+      if (!currentPatient) return alert("Enter your name!");
+
+      const res = await fetch(`http://localhost:3000/api/cart/${currentPatient}`);
+      const cart = await res.json();
+
+      const tbody = document.querySelector("#cartTable tbody");
+      tbody.innerHTML = "";
+
+      let total = 0;
+
+      cart.forEach(item => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+        tbody.innerHTML += `
+          <tr>
+            <td>${item.name}</td>
+            <td>₹${item.price}</td>
+            <td>${item.quantity}</td>
+            <td>₹${subtotal}</td>
+            <td><button class="btn-remove" onclick="removeItem(${item.id})">Remove</button></td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("cartTotal").textContent = "Total: ₹" + total;
+    }
+
+    async function removeItem(id) {
+      await fetch(`http://localhost:3000/api/cart/${id}`, { method: "DELETE" });
+      loadCart();
+    }
+
+   function checkout() {
+  if (!currentPatient) return alert("Load cart first!");
+
+  // Redirect to payment.html with patient name
+  window.location.href = `payment.html?patient=${encodeURIComponent(currentPatient)}`;
+}
+
+
+  </script>
+</body>
+</html>

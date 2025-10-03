@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - QuickMeds</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f2f6fc;
+    }
+    header {
+      background: #1e73d9;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+    }
+    header h1 {
+      margin: 0;
+    }
+    nav a {
+      background: #fff;
+      padding: 8px 16px;
+      margin-left: 10px;
+      border-radius: 5px;
+      text-decoration: none;
+      color: #1e73d9;
+      font-weight: bold;
+    }
+    nav a.active {
+      background: #ff4d4d;
+      color: #fff;
+    }
+    main {
+      padding: 20px;
+    }
+    section {
+      margin-bottom: 30px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #f0f0f0;
+    }
+    button {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn-approve { background: #28a745; color: #fff; }
+    .btn-reject { background: #dc3545; color: #fff; }
+    .btn-disabled { background: #ccc; color: #666; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pharmacy Owner Dashboard</h1>
+    <nav>
+      <a href="#" id="show-medicines" class="active">Medicines</a>
+      <a href="#" id="show-prescriptions">Prescriptions</a>
+      <a href="index.html" class="admin">Logout</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Add Medicine + Stock Section -->
+    <section id="medicine-section">
+      <h2>Add New Medicine</h2>
+      <form id="add-medicine-form" enctype="multipart/form-data">
+        <input type="text" name="name" placeholder="Medicine Name" id="medicineName" required>
+        <input type="number" name="price" placeholder="Price" id="medicinePrice" required>
+        <input type="number" name="quantity" placeholder="Quantity" id="medicineQty" required>
+        <input type="file" name="img" id="medicineImgFile" accept="image/*" required>
+        <button type="submit">Add Medicine</button>
+      </form>
+
+      <h2>Available Stock</h2>
+      <table id="medicineTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Medicine Name</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Image</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Medicines will be loaded here -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Prescriptions Section (hidden by default) -->
+    <section id="prescriptions" style="display: none;">
+      <h2>Patient Prescriptions</h2>
+      <table id="prescriptionTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Patient Name</th>
+            <th>Prescription</th>
+            <th>Status</th>
+            <th>Reason</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Prescriptions will be loaded here -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    // Add Medicine
+    document.getElementById("add-medicine-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = document.getElementById("add-medicine-form");
+      const formData = new FormData(form);
+
+      try {
+        const res = await fetch("http://localhost:3000/api/medicines", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await res.json();
+        alert(data.message || "Medicine added successfully!");
+        form.reset();
+        loadMedicines();
+      } catch (err) {
+        console.error(err);
+        alert("Error adding medicine!");
+      }
+    });
+
+    // Load Medicines
+    async function loadMedicines() {
+      try {
+        const res = await fetch("http://localhost:3000/api/medicines");
+        const medicines = await res.json();
+
+        const tbody = document.querySelector("#medicineTable tbody");
+        tbody.innerHTML = "";
+
+        medicines.forEach(med => {
+          const status = med.quantity > 0 ? "Available" : "Out of Stock";
+          const row = `
+            <tr>
+              <td>${med.id}</td>
+              <td>${med.name}</td>
+              <td>₹${med.price}</td>
+              <td>${med.quantity}</td>
+              <td>${med.img.split("/").pop()}</td>
+              <td>${status}</td>
+            </tr>
+          `;
+          tbody.innerHTML += row;
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    loadMedicines();
+
+    // Load Prescriptions
+    async function loadPrescriptions() {
+      const res = await fetch("http://localhost:3000/api/prescriptions");
+      const prescriptions = await res.json();
+
+      const tbody = document.querySelector("#prescriptionTable tbody");
+      tbody.innerHTML = "";
+
+      prescriptions.forEach(p => {
+        let approveBtn = `<button class="btn-approve" onclick="approvePrescription(${p.id})">Approve</button>`;
+        let rejectBtn = `<button class="btn-reject" onclick="rejectPrescription(${p.id})">Reject</button>`;
+
+        if (p.status === "Approved") {
+          approveBtn = `<button class="btn-disabled">Approved</button>`;
+          rejectBtn = `<button class="btn-disabled">Reject</button>`;
+        } else if (p.status === "Rejected") {
+          approveBtn = `<button class="btn-approve" onclick="approvePrescription(${p.id})">Approve</button>`;
+          rejectBtn = `<button class="btn-disabled">Rejected</button>`;
+        }
+
+        const row = `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.patient_name}</td>
+            <td><a href="http://localhost:3000${p.prescription}" target="_blank">View</a></td>
+            <td>${p.status || "Pending"}</td>
+            <td>${p.reason || "-"}</td>
+            <td>${approveBtn} ${rejectBtn}</td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      });
+    }
+
+    async function approvePrescription(id) {
+      await fetch(`http://localhost:3000/api/prescriptions/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "Approved" })
+      });
+      loadPrescriptions();
+    }
+
+    async function rejectPrescription(id) {
+  const reason = prompt("Enter reason for rejection:");
+  if (!reason.trim()) {
+    alert("⚠️ Reason is required for rejection!");
+    return;
+  }
+
+  await fetch(`http://localhost:3000/api/prescriptions/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: "Rejected", reason: reason })
+  });
+
+  alert("Prescription rejected with reason");
+  loadPrescriptions();
+}
+
+
+    loadPrescriptions();
+
+    // Section toggle
+    const medSection = document.getElementById("medicine-section");
+    const prescSection = document.getElementById("prescriptions");
+    const btnMed = document.getElementById("show-medicines");
+    const btnPresc = document.getElementById("show-prescriptions");
+
+    btnMed.addEventListener("click", (e) => {
+      e.preventDefault();
+      medSection.style.display = "block";
+      prescSection.style.display = "none";
+      btnMed.classList.add("active");
+      btnPresc.classList.remove("active");
+    });
+
+    btnPresc.addEventListener("click", (e) => {
+      e.preventDefault();
+      medSection.style.display = "none";
+      prescSection.style.display = "block";
+      btnPresc.classList.add("active");
+      btnMed.classList.remove("active");
+      loadPrescriptions();
+    });
+  </script>
+</body>
+</html>

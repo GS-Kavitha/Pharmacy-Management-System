@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickMeds - User Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .navbar h2 {
+            margin: 0 20px 0 0;
+        }
+        .navbar a {
+            color: white;
+            margin-right: 15px;
+            text-decoration: none;
+        }
+        .banner {
+            background-color: #f8f9fa;
+            text-align: center;
+            padding: 50px 20px;
+        }
+        .banner h1 {
+            margin-bottom: 10px;
+        }
+        .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .categories, .featured-medicines, .upload-prescription, .cart-preview {
+            padding: 30px 20px;
+        }
+        .category-list, .featured-list {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .category-card, .medicine-card {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            flex: 1 1 150px;
+        }
+        .medicine-card img {
+            max-width: 100px;
+            margin-bottom: 10px;
+        }
+        footer {
+            background-color: #007bff;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        input[type="file"] {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <h2>QuickMeds</h2>
+        <a href="index.html">Home</a>
+        <a href="medicines.html">Medicines</a>
+        <a href="upload.html">Upload Prescription</a>
+        <a href="myprescription.html">My Prescription</a>
+        <a href="cart.html">Cart</a>
+    </div>
+
+    <!-- Banner -->
+    <div class="banner">
+        <h1>Order Medicines Online</h1>
+        <p>Get your medicines delivered at your doorstep</p>
+        <a href="medicines.html" class="btn">Shop Now</a>
+    </div>
+
+    <!-- Categories -->
+    <div class="categories">
+        <h3>Shop by Category</h3>
+        <div class="category-list">
+            <div class="category-card">Cold & Flu</div>
+            <div class="category-card">Vitamins</div>
+            <div class="category-card">Pain Relief</div>
+            <div class="category-card">Skin Care</div>
+        </div>
+    </div>
+
+    <!-- Featured Medicines -->
+    <div class="featured-medicines">
+        <h3>Popular Medicines</h3>
+        <div class="featured-list">
+            <div class="medicine-card">
+                <img src="http://localhost:3000/images/medicine1.jpg" alt="Medicine 1">
+
+                <p>Paracetamol 500mg</p>
+                <button>Add to Cart</button>
+            </div>
+            <div class="medicine-card">
+                <img src="http://localhost:3000/images/medicine2.jpg" alt="Medicine 2">
+                <p>Vitamin C 1000mg</p>
+                <button>Add to Cart</button>
+            </div>
+            <div class="medicine-card">
+                <img src="http://localhost:3000/images/medicine3.jpg" alt="Medicine 3">
+                <p>Ibuprofen 200mg</p>
+                <button>Add to Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Prescription -->
+    <div class="upload-prescription">
+        <h3>Upload Your Prescription</h3>
+        <form action="upload.html" method="POST" enctype="multipart/form-data">
+            <input type="file" name="prescription" />
+            <br>
+            <button type="submit">Upload</button>
+        </form>
+    </div>
+
+    <!-- Cart Preview -->
+    <div class="cart-preview">
+        <h3>Your Cart</h3>
+        <p>Items in cart: 2</p>
+        <a href="cart.html" class="btn">Go to Cart</a>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2025 QuickMeds. All rights reserved.</p>
+        <p>Contact: +91 98765 43210 | Email: support@quickmeds.com</p>
+    </footer>
+
+</body>
+</html>
